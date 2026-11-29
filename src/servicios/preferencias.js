@@ -70,16 +70,7 @@ export function usePreferencias() {
   }
 
   function alternarVoz() {
-    const siguienteEstado = !vozActivada
-    setVozActivada(siguienteEstado)
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-      if (siguienteEstado) {
-        const anuncio = new SpeechSynthesisUtterance('Indicaciones por voz activadas')
-        anuncio.lang = 'es-ES'
-        window.speechSynthesis.speak(anuncio)
-      }
-    }
+    setVozActivada((activada) => !activada)
   }
 
   return {

@@ -149,7 +149,7 @@ export function SeccionConfiguracion({
         <div className="setting-row"><span className="setting-icon"><Volume2 size={17} /></span><span className="setting-copy"><strong>Sonidos de la aplicación</strong><small>Permite avisos audibles durante el uso.</small></span><button role="switch" aria-checked={sound} className={`toggle${sound ? ' on' : ''}`} onClick={() => setSound(!sound)} aria-label="Activar sonido"><i /></button></div>
         <div className="setting-row">
           <span className="setting-icon"><span className="voice-badge">🔊</span></span>
-          <span className="setting-copy"><strong>Voz asistida</strong><small>Emite avisos por voz al iniciar o completar un trayecto.</small></span>
+          <span className="setting-copy"><strong>Voz asistida</strong><small>Activa o desactiva el asistente y los avisos hablados de AutoDash.</small></span>
           <button role="switch" aria-checked={voiceEnabled} className={`toggle${voiceEnabled ? ' on' : ''}`} onClick={alternarVoz} aria-label="Activar voz asistida"><i /></button>
         </div>
       </article>}

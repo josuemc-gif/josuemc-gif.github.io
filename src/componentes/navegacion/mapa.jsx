@@ -6,6 +6,35 @@ import { formatearDuracion } from '../../utilidades/formateadores'
 import { distanciaDesdeKm } from '../../utilidades/unidades'
 import './navegacion.css'
 
+function describirIndicacion(step, units) {
+  const { type, modifier, exit } = step.maneuver || {}
+  const calles = step.name ? ` por ${step.name}` : ''
+  const distancia = distanciaDesdeKm(Number(step.distance) / 1000, units)
+  const tramo = Number(step.distance) >= 30
+    ? ` durante ${distancia.value.toFixed(1)} ${distancia.unit}`
+    : ''
+  const giros = {
+    left: 'Gira a la izquierda',
+    right: 'Gira a la derecha',
+    'slight left': 'Gira ligeramente a la izquierda',
+    'slight right': 'Gira ligeramente a la derecha',
+    'sharp left': 'Gira cerradamente a la izquierda',
+    'sharp right': 'Gira cerradamente a la derecha',
+    straight: 'Continúa recto',
+    uturn: 'Da vuelta en U',
+  }
+
+  if (type === 'arrive') return 'Llegarás a tu destino'
+  if (type === 'depart') return `Inicia la ruta${calles}${tramo}`
+  if (type === 'turn') return `${giros[modifier] || 'Continúa'}${calles}${tramo}`
+  if (type === 'roundabout' || type === 'rotary' || type === 'exit roundabout') {
+    return `En la glorieta, toma la salida ${exit || ''}${calles}${tramo}`.replace(/\s+/g, ' ').trim()
+  }
+  if (type === 'merge') return `Incorpórate${calles}${tramo}`
+  if (type === 'on ramp' || type === 'off ramp') return `Toma la rampa${calles}${tramo}`
+  return `Continúa${calles}${tramo}`
+}
+
 export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode = false, units = 'metric' }) {
   const [mapNode, setMapNode] = useState(null)
   const mapStateRef = useRef(null)
@@ -101,7 +130,11 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
     })
     mapState.map.fitBounds(mapState.routes[selectedRouteIndex].line.getBounds(), { padding: [64, 64] })
     const distance = distanciaDesdeKm(Number(option.summary.distance), units)
-    onRouteReady?.({ ...option.summary, distanceLabel: `${distance.value.toFixed(1)} ${distance.unit}` })
+    onRouteReady?.({
+      ...option.summary,
+      distanceLabel: `${distance.value.toFixed(1)} ${distance.unit}`,
+      steps: option.summary.steps,
+    })
   }, [darkMode, routeKey, routeOptions, selectedRouteIndex, onRouteReady, units])
 
   useEffect(() => {
@@ -109,6 +142,7 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
     if (!mapState) return undefined
 
     if (!destination?.origin || !Number.isFinite(destination.lat) || !Number.isFinite(destination.lon)) {
+      onRouteReady?.(null)
       mapState.routes.forEach(({ line, halo }) => {
         mapState.map.removeLayer(line)
         mapState.map.removeLayer(halo)
@@ -126,6 +160,7 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
       setRouteOptions([])
       setSelectedRouteIndex(0)
       setRouteLoading(true)
+      onRouteReady?.(null)
       mapState.routes.forEach(({ line, halo }) => {
         mapState.map.removeLayer(line)
         mapState.map.removeLayer(halo)
@@ -141,7 +176,7 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
 
       try {
         const routeResponse = await fetch(
-          `https://router.project-osrm.org/route/v1/driving/${destination.origin.lng},${destination.origin.lat};${destination.lon},${destination.lat}?overview=full&geometries=geojson&alternatives=true`,
+          `https://router.project-osrm.org/route/v1/driving/${destination.origin.lng},${destination.origin.lat};${destination.lon},${destination.lat}?overview=full&geometries=geojson&alternatives=true&steps=true`,
         )
 
         if (!routeResponse.ok) throw new Error('No se pudo calcular la ruta.')
@@ -161,6 +196,9 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
               new Date(Date.now() + duration * 60000),
             ),
             name: destination.name,
+            steps: (route.legs || [])
+              .flatMap((leg) => leg.steps || [])
+              .map((step) => describirIndicacion(step, units)),
           }
           const halo = L.geoJSON(route.geometry, {
             style: {
@@ -199,7 +237,7 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
     return () => {
       cancelled = true
     }
-  }, [darkMode, destination, routeKey])
+  }, [darkMode, destination, onRouteReady, routeKey, units])
 
   return (
     <div className={`map-frame${darkMode ? ' map-frame-dark' : ''}`}>

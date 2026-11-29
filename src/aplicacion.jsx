@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Activity, Gauge, Headphones, MapPinned, ShieldCheck, Wrench } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Activity, Gauge, Headphones, MapPinned, ShieldCheck, Volume2, Wrench } from 'lucide-react'
 import './estilos/globales.css'
 import { BarraLateral } from './componentes/estructura/barra_lateral'
 import { BarraSuperior } from './componentes/estructura/barra_superior'
@@ -9,6 +9,7 @@ import { SeccionTrayectos } from './componentes/trayectos/seccion_trayectos'
 import { SeccionMantenimiento } from './componentes/mantenimiento/seccion_mantenimiento'
 import { SeccionMultimedia } from './componentes/multimedia/seccion_multimedia'
 import { SeccionConfiguracion } from './componentes/configuracion/seccion_configuracion'
+import { SeccionAccesibilidad } from './componentes/accesibilidad/seccion_accesibilidad'
 import { PanelBloqueoMovimiento } from './componentes/seguridad/panel_bloqueo_movimiento'
 import { useSeguimientoTrayecto } from './servicios/seguimiento_trayecto'
 import { consultarClima } from './servicios/clima'
@@ -18,6 +19,7 @@ import { usePreferencias } from './servicios/preferencias'
 import { useTareasMantenimiento } from './servicios/tareas_mantenimiento'
 import { useTelemetriaDemostracion } from './servicios/telemetria_demostracion'
 import { useAutenticacion } from './servicios/autenticacion'
+import { evaluarAlertaVelocidad, useAdministradorVoz } from './servicios/administrador_voz'
 import { saludoPorHora } from './utilidades/formateadores'
 import './estilos/tema.css'
 import './estilos/adaptable.css'
@@ -31,6 +33,7 @@ const navigation = [
   { id: 'history', label: 'Trayectos', icon: Activity },
   { id: 'maintenance', label: 'Mantenimiento', icon: Wrench },
   { id: 'media', label: 'Multimedia', icon: Headphones },
+  { id: 'voice', label: 'Asistente de voz', icon: Volume2 },
 ]
 
 function Aplicacion() {
@@ -53,6 +56,14 @@ function PanelAutoDash({ auth }) {
   const [mediaSection, setMediaSectionState] = useState('music')
   const [videoBlocked, setVideoBlocked] = useState(true)
   const [weather, setWeather] = useState(null)
+  const [routeSummary, setRouteSummary] = useState(null)
+  const [speedLimit, setSpeedLimit] = useState(() => {
+    const savedLimit = Number(localStorage.getItem('autodash-speed-limit'))
+    return Number.isFinite(savedLimit) && savedLimit >= 10 && savedLimit <= 120 ? savedLimit : 30
+  })
+  const [navigationVoiceEnabled, setNavigationVoiceEnabled] = useState(
+    () => localStorage.getItem('autodash-navigation-voice') !== 'false',
+  )
   const [menuOpen, setMenuOpen] = useState(false)
   const [clock, setClock] = useState(() => new Date())
   const { bateria: phoneBattery, disponibilidad: batteryAvailability } = useBateriaTelefono()
@@ -88,16 +99,13 @@ function PanelAutoDash({ auth }) {
     idioma,
     setIdioma,
   } = usePreferencias()
+  const voice = useAdministradorVoz(voiceEnabled)
+  const { cancelCategory } = voice
+  const speedAlertActive = useRef(false)
   const { tareas: tasks, agregarTarea: addTask } = useTareasMantenimiento()
   const { telemetry, updateTelemetry } = useTelemetriaDemostracion()
   const busqueda = useBuscadorDestinos(view)
-  const speak = useCallback((message) => {
-    if (!voiceEnabled || !('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const announcement = new SpeechSynthesisUtterance(message)
-    announcement.lang = 'es-ES'
-    window.speechSynthesis.speak(announcement)
-  }, [voiceEnabled])
+  const speak = voice.speak
   const {
     posicion: position,
     estadoGps: gpsStatus,
@@ -113,6 +121,44 @@ function PanelAutoDash({ auth }) {
     iniciarGps: startGps,
     alternarTrayecto: toggleTrip,
   } = useSeguimientoTrayecto({ usuarioId: auth.user.id, anunciar: speak, alCambiarPosicion: busqueda.actualizarPosicion, consumoSimulado: telemetry.consumption })
+  const speedSource = simuladorActivo ? 'simulated' : gpsStatus === 'active' ? 'gps' : 'unavailable'
+
+  useEffect(() => {
+    localStorage.setItem('autodash-speed-limit', String(speedLimit))
+  }, [speedLimit])
+
+  useEffect(() => {
+    localStorage.setItem('autodash-navigation-voice', String(navigationVoiceEnabled))
+    if (!navigationVoiceEnabled) cancelCategory('navigation')
+  }, [cancelCategory, navigationVoiceEnabled])
+
+  useEffect(() => {
+    if (speedSource === 'unavailable') return
+    const decision = evaluarAlertaVelocidad(speed, speedLimit, speedAlertActive.current)
+    if (decision === 'reset') {
+      speedAlertActive.current = false
+      return
+    }
+    if (decision === 'alert' && voiceEnabled) {
+      speedAlertActive.current = true
+      speak('Advertencia: velocidad superior al límite establecido', {
+        category: 'speed',
+        key: `speed-limit-${speedLimit}`,
+      })
+    }
+  }, [speed, speedLimit, speedSource, speak, voiceEnabled])
+
+  useEffect(() => {
+    if (!navigationVoiceEnabled || !voiceEnabled || !routeSummary) {
+      cancelCategory('navigation')
+      return
+    }
+    const nextInstruction = routeSummary.steps?.[0]
+    speak(
+      `Ruta a ${routeSummary.name}. Distancia: ${routeSummary.distanceLabel}. Duración estimada: ${routeSummary.durationLabel}.${nextInstruction ? ` Próxima indicación: ${nextInstruction}.` : ''}`,
+      { category: 'navigation', key: `route-${routeSummary.name}-${routeSummary.distance}` },
+    )
+  }, [cancelCategory, navigationVoiceEnabled, routeSummary, speak, voiceEnabled])
   const toggleTripWithFeedback = useCallback(() => {
     toggleTrip(busqueda.destino?.name)
     if (tripStarted && notificaciones && 'Notification' in window && Notification.permission === 'granted') {
@@ -164,9 +210,9 @@ function PanelAutoDash({ auth }) {
     }
   }, [gpsStatus, weatherLatitude, weatherLongitude])
 
-  const announceRoute = useCallback((summary) => {
-    speak(`Ruta calculada a ${summary.name}. ${summary.distanceLabel || `${summary.distance} kilómetros`}, aproximadamente ${summary.duration} minutos`)
-  }, [speak])
+  const updateRouteSummary = useCallback((summary) => {
+    setRouteSummary(summary)
+  }, [])
 
   const statusText = { idle: 'GPS desconectado', searching: 'Buscando señal GPS…', active: 'GPS conectado', denied: 'Permiso de ubicación denegado', error: 'No se pudo obtener la ubicación', unsupported: 'GPS no compatible con este navegador', insecure: 'GPS requiere HTTPS' }[gpsStatus]
   const weatherMatchesLocation = weather?.latitude === weatherLatitude
@@ -249,13 +295,31 @@ function PanelAutoDash({ auth }) {
               darkMode={darkMode}
               privacy={privacidad}
               units={unidades}
-              onRouteReady={announceRoute}
+              onRouteReady={updateRouteSummary}
             />
           )}
 
           {view === 'history' && <SeccionTrayectos trips={trips} deleteTrip={deleteTrip} tripStarted={tripStarted} toggleTrip={toggleTripWithFeedback} startGps={startGps} setView={setView} units={unidades} />}
           {view === 'maintenance' && <SeccionMantenimiento tasks={tasks} addTask={addTask} />}
           {view === 'media' && <SeccionMultimedia userId={auth.user.id} isVideoPlayerLocked={videoBlocked || mediaSection !== 'video'} mediaTab={mediaSection} setMediaTab={setMediaSection} />}
+          {view === 'voice' && (
+            <SeccionAccesibilidad
+              voiceEnabled={voiceEnabled}
+              toggleVoice={toggleVoice}
+              voiceState={voice}
+              voiceSettings={voice.settings}
+              setVoiceSettings={voice.setSettings}
+              speak={voice.speak}
+              speed={speed}
+              speedSource={speedSource}
+              speedLimit={speedLimit}
+              setSpeedLimit={setSpeedLimit}
+              navigationVoice={navigationVoiceEnabled}
+              setNavigationVoice={setNavigationVoiceEnabled}
+              routeSummary={routeSummary}
+              units={unidades}
+            />
+          )}
           {view === 'settings' && (
             <SeccionConfiguracion
               device={device}
