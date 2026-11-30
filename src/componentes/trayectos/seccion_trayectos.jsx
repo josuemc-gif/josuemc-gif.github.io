@@ -4,7 +4,16 @@ import { BotonTrayecto } from '../panel/boton_trayecto/boton_trayecto'
 import { consumoDesdeKwh100Km, distanciaDesdeKm } from '../../utilidades/unidades'
 import './trayectos.css'
 
-export function SeccionTrayectos({ trips, deleteTrip, tripStarted, toggleTrip, startGps, setView, units = 'metric' }) {
+export function SeccionTrayectos({
+  trips,
+  deleteTrip,
+  tripStarted,
+  toggleTrip,
+  startGps,
+  setView,
+  canStartTrip = true,
+  units = 'metric',
+}) {
   const [now] = useState(() => Date.now())
   const [tab, setTab] = useState('list')
   const [query, setQuery] = useState('')
@@ -38,7 +47,7 @@ export function SeccionTrayectos({ trips, deleteTrip, tripStarted, toggleTrip, s
           <h1>Trayectos<span>.</span></h1>
           <p>Distancias registradas desde tu dispositivo. Este historial se guarda localmente y no se sincroniza con otros equipos.</p>
         </div>
-        <BotonTrayecto iniciado={tripStarted} alAlternar={toggleTrip} />
+        <BotonTrayecto iniciado={tripStarted} alAlternar={toggleTrip} disabled={!tripStarted && !canStartTrip} />
       </div>
 
       <div className="history-summary">

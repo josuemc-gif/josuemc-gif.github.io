@@ -16,6 +16,11 @@ const urgencyGroups = [
   { urgency: 'medium', title: 'Nivel medio' },
   { urgency: 'urgent', title: 'Prioritario / urgente' },
 ]
+const taskColumns = [
+  { status: 'Pendiente', title: 'Pendiente' },
+  { status: 'En curso', title: 'En curso' },
+  { status: 'Completado', title: 'Completado' },
+]
 const systems = [
   { name: 'Batería', key: 'BATERÍA DE TRACCIÓN', icon: BatteryCharging },
   { name: 'Sistema eléctrico', key: 'SISTEMA ELÉCTRICO', icon: Zap },
@@ -24,11 +29,19 @@ const systems = [
   { name: 'Luces', key: 'ILUMINACIÓN', icon: Check },
 ]
 
-export function SeccionMantenimiento({ tasks, addTask }) {
+export function SeccionMantenimiento({
+  tasks,
+  addTask,
+  updateTaskStatus,
+  checklistPreviaje,
+  alternarItemChecklist,
+  listaPreviajeCompleta,
+}) {
   const [formOpen, setFormOpen] = useState(false)
   const [examplePriorities, setExamplePriorities] = useState(() => Object.fromEntries(urgencyExamples.map(({ id, urgency }) => [id, urgency])))
   const tareasCompletadas = tasks.filter((task) => task.status === 'Completado')
   const completadas = tareasCompletadas.length
+  const puntosPreviajeCompletados = checklistPreviaje.filter((item) => item.checked).length
 
   return (
     <section className="module-page">
@@ -45,6 +58,36 @@ export function SeccionMantenimiento({ tasks, addTask }) {
           </button>
         </div>
       </div>
+
+      <section className="panel pretrip-checklist" aria-labelledby="pretrip-checklist-title">
+        <div className="section-title">
+          <div>
+            <span className="section-kicker">ANTES DE INICIAR UN TRAYECTO</span>
+            <h2 id="pretrip-checklist-title">Lista de cotejo pre-viaje</h2>
+          </div>
+          <span className={`pretrip-checklist-status${listaPreviajeCompleta ? ' complete' : ''}`} role="status">
+            {puntosPreviajeCompletados}/{checklistPreviaje.length} revisados
+          </span>
+        </div>
+        <p className="pretrip-checklist-note" id="pretrip-checklist-note">
+          Confirmación manual: no consulta sensores, no es un diagnóstico y no certifica que el vehículo sea seguro.
+        </p>
+        <ul className="pretrip-checklist-items">
+          {checklistPreviaje.map((item) => (
+            <li key={item.id}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={item.checked}
+                  aria-describedby="pretrip-checklist-note"
+                  onChange={() => alternarItemChecklist(item.id)}
+                />
+                <span>{item.label}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="maintenance-summary">
         {systems.map(({ name, key, icon: Icon }) => {
@@ -77,6 +120,54 @@ export function SeccionMantenimiento({ tasks, addTask }) {
           <button className="trip-button" type="submit"><Plus size={15} /> Guardar revisión</button>
         </form>
       )}
+
+      <section className="maintenance-board-section" aria-labelledby="maintenance-board-title">
+        <div className="maintenance-board-heading">
+          <div>
+            <span className="section-kicker">TABLERO KANBAN</span>
+            <h2 id="maintenance-board-title">Tareas de mantenimiento</h2>
+          </div>
+        </div>
+        <div className="maintenance-kanban" role="group" aria-labelledby="maintenance-board-title">
+          {taskColumns.map(({ status, title }) => {
+            const columnTasks = tasks.filter((task) => task.status === status)
+            const headingId = `maintenance-column-${status.toLowerCase().replace(/\s+/g, '-')}`
+            return (
+              <section className="maintenance-column" key={status} aria-labelledby={headingId}>
+                <h3 id={headingId}>{title}<span>{columnTasks.length}</span></h3>
+                {columnTasks.length ? (
+                  <ul className="maintenance-column-list">
+                    {columnTasks.map((task) => (
+                      <li key={task.id}>
+                        <article className={`task-card task-card--${task.urgency || 'medium'} maintenance-kanban-task`}>
+                          <span className="task-type"><Wrench size={13} /> {task.system || 'MANTENIMIENTO'}</span>
+                          <span className={`task-urgency task-urgency--${task.urgency || 'medium'}`}>{urgencyLabels[task.urgency] || urgencyLabels.medium}</span>
+                          <h3>{task.title}</h3>
+                          <p>{task.detail || 'Sin detalles adicionales.'}</p>
+                          <label className="maintenance-task-status">
+                            Estado
+                            <select
+                              aria-label={`Estado de ${task.title}`}
+                              value={task.status}
+                              onChange={(event) => updateTaskStatus(task.id, event.target.value)}
+                            >
+                              {taskColumns.map((option) => (
+                                <option key={option.status} value={option.status}>{option.title}</option>
+                              ))}
+                            </select>
+                          </label>
+                        </article>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="maintenance-column-empty">No hay tareas en esta columna.</p>
+                )}
+              </section>
+            )
+          })}
+        </div>
+      </section>
 
       <p className="maintenance-telemetry-note" role="note">
         Los porcentajes representan revisiones completadas, no salud del componente. Los estados son manuales y no equivalen a diagnóstico del vehículo.

@@ -27,7 +27,7 @@
   .sidebar { width: 244px; transform: translateX(-100%); transition: transform .2s ease; }
   .sidebar.sidebar-open { transform: translateX(0); }
   .mobile-scrim { position: fixed; inset: 0; z-index: 25; display: block; border: 0; background: rgb(24 38 36 / 32%); }
-  .main-area { min-width: 0; margin-left: 0; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .main-area { min-width: 0; margin-left: 0; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .topbar { min-height: 54px; gap: 10px; padding-inline: 13px; }
   .menu-toggle { display: grid; flex: 0 0 auto; }
   .topbar-brand { gap: 5px; }
@@ -51,6 +51,7 @@
   .quick-access-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .maintenance-add-form { grid-template-columns: 1fr 1fr; }
   .maintenance-summary { gap: 8px; }
+  .maintenance-kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric-card { padding: 13px 11px 11px; }
   .metric-top { align-items: flex-start; }
   .metric-label { max-width: 130px; font-size: 8px; line-height: 1.45; }
@@ -64,10 +65,10 @@
   .map-preview-art { height: 125px; }
   .app-footer { padding: 11px 17px; font-size: 8px; }
   .app-footer > span:last-child { max-width: 55%; line-height: 1.5; }
-  .mobile-nav { position: fixed; inset: auto 0 0; z-index: 22; display: grid; min-height: 59px; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); background: rgb(255 255 255 / 97%); padding: 4px 5px max(4px, env(safe-area-inset-bottom)); backdrop-filter: blur(12px); }
-  .mobile-nav button { display: grid; min-width: 0; min-height: 44px; align-content: center; justify-items: center; gap: 3px; border: 0; background: transparent; color: #82908d; cursor: pointer; }
+  .mobile-nav { position: fixed; inset: auto 0 0; z-index: 22; display: grid; min-height: 59px; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); background: rgb(255 255 255 / 97%); padding: 4px 5px max(4px, env(safe-area-inset-bottom)); backdrop-filter: blur(12px); }
+  .mobile-nav button { display: grid; min-width: 0; min-height: 44px; align-content: center; justify-items: center; gap: 3px; border: 0; border-radius: 7px; background: transparent; color: #82908d; cursor: pointer; }
   .mobile-nav button span { max-width: 100%; overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-  .mobile-nav button.active { color: var(--teal); }
+  .mobile-nav button:hover, .mobile-nav button.active { background: var(--teal-wash); color: var(--teal-dark); }
   .mobile-nav button.active span { font-weight: 700; }
   .device-computer .page-content, .device-phone .page-content { padding-right: 17px; padding-left: 17px; }
   .device-computer .topbar, .device-phone .topbar { padding-inline: 13px; }
@@ -155,5 +156,35 @@
   .device-phone .metric-grid { grid-template-columns: 1fr 1fr; }
   .device-phone .metric-card:first-child { grid-column: 1 / -1; }
   .maintenance-history-list { grid-template-columns: 1fr; }
+  .maintenance-kanban { grid-template-columns: 1fr; }
   .maintenance-add-form { grid-template-columns: 1fr; }
+  .energy-history-list { grid-template-columns: 1fr; }
+  .energy-history-panel .section-title { align-items: flex-start; }
+  .energy-history-panel .source-tag { max-width: 130px; white-space: normal; text-align: center; }
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .app-shell button { min-height: 44px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .icon-button, .profile-signout { width: 44px; height: 44px; }
+  .topbar-theme button { min-width: 44px; min-height: 44px; }
+  .nav-link, .media-subnav-link { min-height: 48px; }
+  .mobile-nav button { min-height: 48px; }
+  .speed-levels { grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: 6px; }
+  .speed-level-button { min-height: 44px; padding-inline: 5px; font-size: 11px; }
+  .map-center-button { width: 48px; height: 48px; }
+  .map-frame .leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 24px; }
+  .map-frame .leaflet-control-zoom { margin-top: 68px !important; }
+  .route-alternative { min-height: 48px; }
+  .destination-field input { min-height: 44px; height: auto; }
+  .suggestion-option { min-height: 48px; }
+  .pretrip-checklist-items label { min-height: 56px; }
+  .maintenance-task-status select { min-height: 44px; }
+  input[type="checkbox"] { min-width: 24px; min-height: 24px; }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .page-content { padding-top: 15px; padding-bottom: 14px; }
+  .page-heading { margin-bottom: 12px; }
+  .map-frame { height: min(56vh, 390px); min-height: 260px; }
+  .route-search { margin-bottom: 10px; padding-block: 10px; }
 }

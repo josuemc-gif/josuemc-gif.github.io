@@ -84,6 +84,22 @@
 
 .maintenance-history-empty { margin-top: 12px; }
 
+.pretrip-checklist { margin-bottom: 14px; padding: 16px; }
+
+.pretrip-checklist-status { display: inline-flex; min-height: 32px; align-items: center; border: 1px solid var(--line); border-radius: 20px; padding: 5px 10px; color: var(--ink-soft); font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+.pretrip-checklist-status.complete { border-color: #b7d9ca; background: #eaf5ef; color: #28694b; }
+
+.pretrip-checklist-note { margin-top: 10px; color: var(--ink-soft); font-size: 10px; line-height: 1.5; }
+
+.pretrip-checklist-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+
+.pretrip-checklist-items label { display: flex; min-height: 52px; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 7px; padding: 8px 11px; color: var(--ink-soft); font-size: 11px; line-height: 1.45; cursor: pointer; }
+
+.pretrip-checklist-items input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--teal); }
+
+.pretrip-checklist-items label:has(input:checked) { border-color: var(--teal); background: var(--teal-wash); color: var(--ink); }
+
 .maintenance-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .maintenance-health-card { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 11px; }
@@ -107,3 +123,31 @@
 .maintenance-add-form label { display: grid; gap: 5px; color: var(--ink-soft); font-size: 9px; font-weight: 600; }
 
 .maintenance-add-form input, .maintenance-add-form select { width: 100%; min-width: 0; min-height: 36px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); padding: 0 8px; color: var(--ink); font: inherit; }
+
+.maintenance-board-section { margin: 15px 0; }
+
+.maintenance-board-heading { margin-bottom: 10px; }
+
+.maintenance-board-heading h2 { margin-top: 4px; color: var(--ink); font-family: var(--display); font-size: 15px; }
+
+.maintenance-kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 12px; }
+
+.maintenance-column { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); padding: 11px; }
+
+.maintenance-column > h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-soft); font-size: 11px; }
+
+.maintenance-column > h3 span { display: grid; min-width: 25px; height: 25px; place-items: center; border-radius: 13px; background: var(--paper); color: var(--ink-faint); font-size: 10px; }
+
+.maintenance-column-list { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+
+.maintenance-kanban-task { min-width: 0; margin: 0; background: var(--paper); }
+
+.maintenance-kanban-task h3 { overflow-wrap: anywhere; }
+
+.maintenance-kanban-task p { line-height: 1.5; }
+
+.maintenance-task-status { display: grid; gap: 5px; margin-top: 11px; color: var(--ink-soft); font-size: 9px; font-weight: 600; }
+
+.maintenance-task-status select { width: 100%; min-height: 38px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); padding: 0 8px; color: var(--ink); font: inherit; }
+
+.maintenance-column-empty { margin-top: 12px; color: var(--ink-faint); font-size: 9px; line-height: 1.5; }

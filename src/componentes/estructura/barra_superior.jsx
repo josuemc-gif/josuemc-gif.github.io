@@ -1,9 +1,17 @@
 import { Bell, Gauge, Menu, Monitor, Moon, Sun } from 'lucide-react'
 
-export function BarraSuperior({ viewLabel, gpsStatus, statusText, setMenuOpen, themeMode, setThemeMode }) {
+export function BarraSuperior({ viewLabel, gpsStatus, statusText, setMenuOpen, menuOpen, themeMode, setThemeMode }) {
   return (
     <header className="topbar">
-      <button className="icon-button menu-toggle" aria-label="Abrir menú" title="Abrir menú" onClick={() => setMenuOpen(true)}>
+      <button
+        type="button"
+        className="icon-button menu-toggle"
+        aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+        aria-controls="primary-navigation"
+        aria-expanded={menuOpen}
+        title={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
         <Menu size={20} />
       </button>
 

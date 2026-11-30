@@ -45,7 +45,7 @@ export function BarraLateral({
   }
 
   return (
-    <aside className={`sidebar${menuOpen ? ' sidebar-open' : ''}`}>
+    <aside id="primary-navigation" className={`sidebar${menuOpen ? ' sidebar-open' : ''}`}>
       <a className="brand" href="#panel" onClick={() => navigateToSection('dashboard')} aria-label="AutoDash, ir al panel">
         <span className="brand-mark"><Gauge size={21} strokeWidth={2.2} /></span>
         <span>auto<span>dash</span><small>VEHICLE COMPANION</small></span>

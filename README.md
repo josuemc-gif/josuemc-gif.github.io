@@ -25,7 +25,7 @@ El servidor local usa siempre `http://localhost:5173`. Si ese puerto está ocupa
 
 ## Datos y conexiones
 
-- La velocidad y la distancia del trayecto usan la geolocalización del navegador. El usuario debe conceder permiso; para tablets y teléfonos el sitio publicado necesita HTTPS. El panel incluye un simulador educativo con niveles de velocidad y una indicación orientativa de sus riesgos; no controla el vehículo ni establece velocidades seguras. Para iniciar trayectos, todas las tareas de mantenimiento deben estar completadas.
+- La velocidad y la distancia del trayecto usan la geolocalización del navegador. El usuario debe conceder permiso; para tablets y teléfonos el sitio publicado necesita HTTPS. El panel incluye un simulador educativo con niveles de velocidad y una indicación orientativa de sus riesgos; no controla el vehículo ni establece velocidades seguras. Para habilitar el inicio de trayectos, completa la lista manual pre-viaje en Mantenimiento; sus marcas se guardan localmente y no consultan sensores, diagnostican ni certifican la seguridad del vehículo.
 - El clima y la probabilidad de lluvia vienen de Open-Meteo según la ubicación aproximada del dispositivo.
 - El mapa usa OpenStreetMap, Nominatim y OSRM. El cálculo de ruta requiere GPS y conexión a Internet.
 - El asistente usa SpeechSynthesis del navegador. Las alertas de velocidad leen el GPS del dispositivo o el simulador educativo existente; no reciben telemetría del carrito. Las indicaciones habladas usan los pasos de la ruta calculada por OSRM. Se pueden escuchar manualmente y no se activan al acercarse a un giro porque la aplicación no hace seguimiento de progreso sobre la ruta. Si el navegador no ofrece SpeechSynthesis, los módulos visuales siguen disponibles.

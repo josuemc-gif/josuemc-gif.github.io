@@ -99,3 +99,5 @@
 .footer-separator { color: #bdc6c2; }
 
 .mobile-nav, .mobile-scrim { display: none; }
+
+.trip-prerequisite-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; border: 1px solid #ead7b8; border-radius: 7px; background: #fff8ed; padding: 7px 10px; color: #765c37; font-size: 10px; line-height: 1.45; }

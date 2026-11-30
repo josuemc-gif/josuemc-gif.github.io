@@ -36,6 +36,15 @@ const navigation = [
   { id: 'voice', label: 'Asistente de voz', icon: Volume2 },
 ]
 
+const mobileNavigationLabels = {
+  dashboard: 'Panel',
+  map: 'Mapa',
+  history: 'Rutas',
+  maintenance: 'Tareas',
+  media: 'Media',
+  voice: 'Voz',
+}
+
 function Aplicacion() {
   const auth = useAutenticacion()
   const accessFallback = (
@@ -102,7 +111,14 @@ function PanelAutoDash({ auth }) {
   const voice = useAdministradorVoz(voiceEnabled)
   const { cancelCategory } = voice
   const speedAlertActive = useRef(false)
-  const { tareas: tasks, agregarTarea: addTask } = useTareasMantenimiento()
+  const {
+    tareas: tasks,
+    agregarTarea: addTask,
+    cambiarEstadoTarea: updateTaskStatus,
+    checklistPreviaje,
+    alternarItemChecklist,
+    listaPreviajeCompleta,
+  } = useTareasMantenimiento()
   const { telemetry, updateTelemetry } = useTelemetriaDemostracion()
   const busqueda = useBuscadorDestinos(view)
   const speak = voice.speak
@@ -160,6 +176,7 @@ function PanelAutoDash({ auth }) {
     )
   }, [cancelCategory, navigationVoiceEnabled, routeSummary, speak, voiceEnabled])
   const toggleTripWithFeedback = useCallback(() => {
+    if (!tripStarted && !listaPreviajeCompleta) return
     toggleTrip(busqueda.destino?.name)
     if (tripStarted && notificaciones && 'Notification' in window && Notification.permission === 'granted') {
       new Notification('AutoDash', { body: 'Tu trayecto quedó guardado en el historial.' })
@@ -179,7 +196,7 @@ function PanelAutoDash({ auth }) {
         oscillator.addEventListener('ended', () => audio.close(), { once: true })
       }
     }
-  }, [busqueda.destino?.name, notificaciones, sonido, toggleTrip, tripStarted])
+  }, [busqueda.destino?.name, listaPreviajeCompleta, notificaciones, sonido, toggleTrip, tripStarted])
   const weatherLatitude = position ? Number(position.lat.toFixed(2)) : null
   const weatherLongitude = position ? Number(position.lng.toFixed(2)) : null
 
@@ -238,7 +255,7 @@ function PanelAutoDash({ auth }) {
       {menuOpen && <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />}
 
       <main id="panel" className="main-area">
-        <BarraSuperior viewLabel={view === 'media' ? `Multimedia · ${mediaSection === 'music' ? 'Música' : 'Video'}` : navigation.find((item) => item.id === view)?.label || 'Configuración'} gpsStatus={gpsStatus} statusText={statusText} setMenuOpen={setMenuOpen} themeMode={themeMode} setThemeMode={setThemeMode} />
+        <BarraSuperior viewLabel={view === 'media' ? `Multimedia · ${mediaSection === 'music' ? 'Música' : 'Video'}` : navigation.find((item) => item.id === view)?.label || 'Configuración'} gpsStatus={gpsStatus} statusText={statusText} setMenuOpen={setMenuOpen} menuOpen={menuOpen} themeMode={themeMode} setThemeMode={setThemeMode} />
 
         <div className="page-content">
           {gpsStatus === 'insecure' && (
@@ -246,6 +263,13 @@ function PanelAutoDash({ auth }) {
               <ShieldCheck size={17} />
               <span>Chrome bloquea la ubicación en esta dirección HTTP. Publica el sitio en Netlify y ábrelo con su dirección HTTPS; después, permite la ubicación en el navegador.</span>
             </div>
+          )}
+
+          {!tripStarted && !listaPreviajeCompleta && view !== 'maintenance' && (
+            <p className="trip-prerequisite-note" role="status">
+              Completa la lista pre-viaje en Mantenimiento para habilitar el inicio del trayecto.
+              <button type="button" className="subtle-button" onClick={() => setView('maintenance')}>Abrir lista</button>
+            </p>
           )}
 
           {view === 'dashboard' && (
@@ -262,6 +286,8 @@ function PanelAutoDash({ auth }) {
               batteryAvailability={batteryAvailability}
               distance={distancia}
               tripCount={trips.length}
+              trips={trips}
+              canStartTrip={listaPreviajeCompleta}
               units={unidades}
               privacy={privacidad}
               weather={currentWeather}
@@ -291,6 +317,7 @@ function PanelAutoDash({ auth }) {
               startGps={startGps}
               destination={busqueda.destino}
               tripStarted={tripStarted}
+              canStartTrip={listaPreviajeCompleta}
               toggleTrip={toggleTripWithFeedback}
               darkMode={darkMode}
               privacy={privacidad}
@@ -299,8 +326,17 @@ function PanelAutoDash({ auth }) {
             />
           )}
 
-          {view === 'history' && <SeccionTrayectos trips={trips} deleteTrip={deleteTrip} tripStarted={tripStarted} toggleTrip={toggleTripWithFeedback} startGps={startGps} setView={setView} units={unidades} />}
-          {view === 'maintenance' && <SeccionMantenimiento tasks={tasks} addTask={addTask} />}
+          {view === 'history' && <SeccionTrayectos trips={trips} deleteTrip={deleteTrip} tripStarted={tripStarted} toggleTrip={toggleTripWithFeedback} startGps={startGps} setView={setView} canStartTrip={listaPreviajeCompleta} units={unidades} />}
+          {view === 'maintenance' && (
+            <SeccionMantenimiento
+              tasks={tasks}
+              addTask={addTask}
+              updateTaskStatus={updateTaskStatus}
+              checklistPreviaje={checklistPreviaje}
+              alternarItemChecklist={alternarItemChecklist}
+              listaPreviajeCompleta={listaPreviajeCompleta}
+            />
+          )}
           {view === 'media' && <SeccionMultimedia userId={auth.user.id} isVideoPlayerLocked={videoBlocked || mediaSection !== 'video'} mediaTab={mediaSection} setMediaTab={setMediaSection} />}
           {view === 'voice' && (
             <SeccionAccesibilidad
@@ -352,6 +388,21 @@ function PanelAutoDash({ auth }) {
           )}
         </div>
       </main>
+      <nav className="mobile-nav" aria-label="Navegación rápida">
+        {navigation.map(({ id, label, icon: Icon }) => (
+          <button
+            type="button"
+            key={id}
+            className={view === id ? 'active' : ''}
+            aria-label={label}
+            aria-current={view === id ? 'page' : undefined}
+            onClick={() => setView(id)}
+          >
+            <Icon size={18} />
+            <span>{mobileNavigationLabels[id]}</span>
+          </button>
+        ))}
+      </nav>
       {view === 'media' && mediaSection === 'video' && (
         <PanelBloqueoMovimiento onBloqueoChange={setVideoBlocked} />
       )}

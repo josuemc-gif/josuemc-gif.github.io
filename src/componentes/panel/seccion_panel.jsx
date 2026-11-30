@@ -84,6 +84,8 @@ export function SeccionPanel({
   batteryAvailability,
   distance = 0,
   tripCount = 0,
+  trips = [],
+  canStartTrip = true,
   units = 'metric',
   privacy = false,
   weather,
@@ -111,13 +113,13 @@ export function SeccionPanel({
           <p>Esto es lo que pasa con tu carrito ahora.</p>
         </div>
 
-        <BotonTrayecto iniciado={tripStarted} alAlternar={alternarTrayecto} resaltarFinalizacion />
+        <BotonTrayecto iniciado={tripStarted} alAlternar={alternarTrayecto} resaltarFinalizacion disabled={!tripStarted && !canStartTrip} />
       </section>
 
       <section className="metric-grid" aria-label="Datos actuales del vehículo">
         <article className="metric-card speed-card">
           <div className="metric-top"><span className="metric-label">VELOCIDAD ACTUAL</span><span className="metric-icon"><Gauge size={18} /></span></div>
-          <div className="speed-display"><strong>{Math.round(displayedSpeed.value)}</strong><span>{displayedSpeed.unit}</span></div>
+          <div className="speed-display"><strong aria-label={`${Math.round(displayedSpeed.value)} ${displayedSpeed.unit}`}>{Math.round(displayedSpeed.value)}</strong><span>{displayedSpeed.unit}</span></div>
           <div className="speed-meter"><span style={{ width: `${Math.min(speed / 1.2, 100)}%` }} /></div>
           <div className="metric-foot">
             <span><i className={`signal-dot${gpsStatus === 'active' || speedSimulatorActive ? '' : ' inactive'}`} /> {speedSimulatorActive ? 'Simulador activo' : gpsStatus === 'active' ? 'GPS en tiempo real' : 'GPS sin conexión'}</span>
@@ -165,13 +167,20 @@ export function SeccionPanel({
           )}
         </article>
 
-        <article className="metric-card vehicle-metric">
+        <article className="metric-card vehicle-metric battery-metric">
           <div className="metric-top"><span className="metric-label">BATERÍA DEL DISPOSITIVO</span><span className="metric-icon battery-color"><BatteryCharging size={18} /></span></div>
           <div className="battery-row">
             <strong>{phoneBattery ? Math.round(phoneBattery.level * 100) : '--'}<small>%</small></strong>
             <span className="source-tag">{batteryAvailability === 'available' ? 'DISPOSITIVO' : batteryAvailability === 'unsupported' ? 'NO DISPONIBLE' : batteryAvailability === 'unavailable' ? 'SIN LECTURA' : 'LEYENDO…'}</span>
           </div>
-          <div className="battery-track"><span style={{ width: `${phoneBattery ? Math.round(phoneBattery.level * 100) : 0}%` }} /></div>
+          <div
+            className="battery-track"
+            role={phoneBattery ? 'meter' : undefined}
+            aria-label={phoneBattery ? 'Batería del dispositivo' : undefined}
+            aria-valuemin={phoneBattery ? 0 : undefined}
+            aria-valuemax={phoneBattery ? 100 : undefined}
+            aria-valuenow={phoneBattery ? Math.round(phoneBattery.level * 100) : undefined}
+          ><span style={{ width: `${phoneBattery ? Math.round(phoneBattery.level * 100) : 0}%` }} /></div>
           <div className="metric-foot"><span>Estado de carga</span><strong>{phoneBattery ? (phoneBattery.charging ? 'Cargando' : 'En uso') : '--'}</strong></div>
         </article>
 
@@ -256,6 +265,41 @@ export function SeccionPanel({
             <button className="text-action" onClick={() => setView('map')}>Navegar <ChevronRight size={14} /></button>
           </div>
         </article>
+      </section>
+
+      <section className="panel energy-history-panel" aria-labelledby="energy-history-title">
+        <div className="section-title">
+          <div>
+            <span className="section-kicker">HISTORIAL ENERGÉTICO</span>
+            <h2 id="energy-history-title">Consumo de trayectos recientes</h2>
+          </div>
+          <span className="source-tag">ESTIMACIÓN DE DEMOSTRACIÓN</span>
+        </div>
+        {trips.length ? (
+          <ul className="energy-history-list">
+            {trips.slice(0, 4).map((trip) => {
+              const distanceKm = Number(trip.distance)
+              const consumptionRate = Number(trip.consumptionRate)
+              const canEstimate = Number.isFinite(distanceKm)
+                && distanceKm >= 0
+                && Number.isFinite(consumptionRate)
+                && consumptionRate > 0
+              const energy = canEstimate
+                ? `${((distanceKm * consumptionRate) / 100).toFixed(2)} kWh`
+                : trip.consumption || 'Sin dato de consumo'
+
+              return (
+                <li key={trip.id}>
+                  <span><strong>{trip.route || 'Trayecto sin ruta'}</strong><small>{trip.date || 'Fecha no disponible'} · {Number.isFinite(distanceKm) ? `${distanciaDesdeKm(distanceKm, units).value.toFixed(2)} ${distanciaDesdeKm(distanceKm, units).unit}` : 'Distancia sin dato'}</small></span>
+                  <strong>{energy}</strong>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="energy-history-empty">El consumo estimado aparecerá aquí al guardar trayectos. No es una lectura de la batería del vehículo.</p>
+        )}
+        <p className="energy-history-disclaimer">El consumo usa una tasa configurable de demostración por distancia; no procede de sensores del vehículo.</p>
       </section>
 
     </>

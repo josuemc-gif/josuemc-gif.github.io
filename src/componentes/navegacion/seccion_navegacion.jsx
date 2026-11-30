@@ -19,6 +19,7 @@ export function SeccionNavegacion({
   startGps,
   destination,
   tripStarted,
+  canStartTrip = true,
   toggleTrip,
   darkMode,
   onRouteReady,
@@ -38,7 +39,7 @@ export function SeccionNavegacion({
           <BotonTrayecto
             iniciado={tripStarted}
             alAlternar={toggleTrip}
-            disabled={!tripStarted && (!position || !destination)}
+            disabled={!tripStarted && (!position || !destination || !canStartTrip)}
           />
         </div>
       </div>
@@ -61,6 +62,7 @@ export function SeccionNavegacion({
           <MapPin size={17} />
           <div className="destination-autocomplete">
             <input
+              aria-label="Buscar destino"
               value={destinationInput}
               onChange={(event) => {
                 setDestinationInput(event.target.value)

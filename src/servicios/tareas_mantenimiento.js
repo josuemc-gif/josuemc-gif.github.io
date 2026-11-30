@@ -11,9 +11,39 @@ const tareasIniciales = [
 ]
 
 const urgenciasValidas = ['urgent', 'medium', 'low']
+const elementosPreviaje = [
+  { id: 'charge', label: 'Carga del vehículo comprobada manualmente' },
+  { id: 'brakes', label: 'Frenos revisados' },
+  { id: 'tires', label: 'Neumáticos y ruedas revisados' },
+  { id: 'lights', label: 'Luces y señalización revisadas' },
+  { id: 'load', label: 'Objetos y carga asegurados' },
+]
 
 function normalizarUrgencia(urgencia) {
   return urgenciasValidas.includes(urgencia) ? urgencia : 'medium'
+}
+
+export function migrarChecklistPreviaje(marcados) {
+  const idsMarcados = new Set(Array.isArray(marcados) ? marcados.filter((id) => typeof id === 'string') : [])
+  return elementosPreviaje.map((elemento) => ({ ...elemento, checked: idsMarcados.has(elemento.id) }))
+}
+
+export function alternarElementoPreviaje(checklist, id) {
+  return checklist.map((elemento) => (
+    elemento.id === id ? { ...elemento, checked: !elemento.checked } : elemento
+  ))
+}
+
+export function checklistPreviajeCompleta(checklist) {
+  return checklist.length === elementosPreviaje.length && checklist.every((elemento) => elemento.checked)
+}
+
+export function actualizarEstadoTarea(tareas, idTarea, estado, completedAt = new Date().toISOString()) {
+  return tareas.map((tarea) => (
+    tarea.id === idTarea
+      ? { ...tarea, status: estado, completedAt: estado === 'Completado' ? completedAt : null }
+      : tarea
+  ))
 }
 
 export function migrarTareas(tareasGuardadas) {
@@ -46,19 +76,35 @@ function leerTareas() {
   }
 }
 
+function leerChecklistPreviaje() {
+  try {
+    return migrarChecklistPreviaje(JSON.parse(localStorage.getItem('autodash-pretrip-checklist')))
+  } catch {
+    return migrarChecklistPreviaje([])
+  }
+}
+
 export function useTareasMantenimiento() {
   const [tareas, setTareas] = useState(leerTareas)
+  const [checklistPreviaje, setChecklistPreviaje] = useState(leerChecklistPreviaje)
 
   useEffect(() => {
     localStorage.setItem('autodash-tasks', JSON.stringify(tareas))
   }, [tareas])
 
+  useEffect(() => {
+    localStorage.setItem(
+      'autodash-pretrip-checklist',
+      JSON.stringify(checklistPreviaje.filter((elemento) => elemento.checked).map((elemento) => elemento.id)),
+    )
+  }, [checklistPreviaje])
+
+  function alternarItemChecklist(id) {
+    setChecklistPreviaje((actuales) => alternarElementoPreviaje(actuales, id))
+  }
+
   function cambiarEstadoTarea(idTarea, estado) {
-    setTareas((actuales) => actuales.map((tarea) => (
-      tarea.id === idTarea
-        ? { ...tarea, status: estado, completedAt: estado === 'Completado' ? new Date().toISOString() : null }
-        : tarea
-    )))
+    setTareas((actuales) => actualizarEstadoTarea(actuales, idTarea, estado))
   }
 
   function cambiarUrgenciaTarea(idTarea, urgencia) {
@@ -86,5 +132,14 @@ export function useTareasMantenimiento() {
     setTareas((actuales) => actuales.filter((tarea) => tarea.id !== idTarea || !tarea.custom))
   }
 
-  return { tareas, cambiarEstadoTarea, cambiarUrgenciaTarea, agregarTarea, eliminarTarea }
+  return {
+    tareas,
+    cambiarEstadoTarea,
+    cambiarUrgenciaTarea,
+    agregarTarea,
+    eliminarTarea,
+    checklistPreviaje,
+    alternarItemChecklist,
+    listaPreviajeCompleta: checklistPreviajeCompleta(checklistPreviaje),
+  }
 }
