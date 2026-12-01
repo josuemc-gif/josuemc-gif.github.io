@@ -383,7 +383,7 @@ export function PanelBloqueoMovimiento({ onBloqueoChange }) {
   }
 
   function iniciarArrastre(evento) {
-    if (!evento.isPrimary || evento.target.closest('button, input, select')) return
+    if (bloqueado || !evento.isPrimary || evento.target.closest('button, input, select')) return
     const rectangulo = evento.currentTarget.parentElement.getBoundingClientRect()
     arrastreRef.current = {
       pointerId: evento.pointerId,
@@ -400,6 +400,10 @@ export function PanelBloqueoMovimiento({ onBloqueoChange }) {
 
   function moverPanel(evento) {
     const arrastre = arrastreRef.current
+    if (bloqueado) {
+      arrastreRef.current = null
+      return
+    }
     if (!arrastre || arrastre.pointerId !== evento.pointerId) return
     const left = Math.min(
       Math.max(0, arrastre.left + evento.clientX - arrastre.startX),
@@ -425,12 +429,12 @@ export function PanelBloqueoMovimiento({ onBloqueoChange }) {
       style={posicionPanel ? { left: `${posicionPanel.left}px`, top: `${posicionPanel.top}px`, right: 'auto', bottom: 'auto' } : undefined}
     >
       <div
-        className="panel-bloqueo-encabezado"
+        className={`panel-bloqueo-encabezado${bloqueado ? '' : ' panel-bloqueo-arrastrable'}`}
         onPointerDown={iniciarArrastre}
         onPointerMove={moverPanel}
         onPointerUp={terminarArrastre}
         onPointerCancel={terminarArrastre}
-        title="Toca y arrastra para mover el panel"
+        title={bloqueado ? 'El panel se puede mover cuando indique PERMITIDO' : 'Toca y arrastra para mover el panel'}
       >
         <div className="panel-bloqueo-arrastre">
           <span className="panel-bloqueo-icono"><ShieldCheck size={17} /></span>
