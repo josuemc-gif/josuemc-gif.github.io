@@ -1,4 +1,14 @@
 # AutoDash
+#AutoDash Web: Tablero inteligente para movilidad sustentable#
+Como parte del Programa Aula, Escuela y Comunidad (PAEC), continuamos participando en el desarrollo del proyecto “AutoDash Web: Tablero Web Inteligente para Movilidad Sustentable” su propósito es desarrollar una aplicación web que funcione como tablero digital de un vehículo eléctrico solar de dos plazas.
+
+Durante el primer parcial se establecieron las bases del proyecto mediante la planificación ágil, la definición de la arquitectura, la maquetación de la interfaz y el desarrollo del Dashboard principal. Posteriormente, durante el segundo parcial, se incorporaron los módulos de navegación y mapas, gestión de mantenimiento mediante Kanban y reproducción multimedia.
+
+En este tercer y último parcial se realizará la integración general y consolidación de AutoDash Web, incorporando funciones de accesibilidad mediante instrucciones por voz, optimizando la interfaz para su utilización en pantallas táctiles y realizando pruebas directamente en el vehículo eléctrico solar.
+
+Objetivo general de AutoDash Web:
+
+Desarrollamos una aplicación web inteligente que funcione como tablero digital de un vehículo eléctrico solar de dos plazas, integrando diferentes módulos que permitan monitorear y visualizar información importante del vehículo, como la velocidad, el nivel de batería, el consumo energético, las condiciones climáticas y la ubicación geográfica. Además, incorporar herramientas de navegación, mantenimiento, multimedia y accesibilidad para facilitar la interacción del usuario, mejorar la seguridad durante su utilización y optimizar la experiencia de conducción, promoviendo una movilidad sustentable mediante el aprovechamiento de energías renovables.
 
 Panel web para el seguimiento y cuidado de un carrito desde una tableta, teléfono o computadora.
 
