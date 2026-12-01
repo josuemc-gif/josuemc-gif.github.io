@@ -38,6 +38,7 @@
   .topbar-actions { gap: 8px; }
   .topbar-theme button { min-width: 29px; padding-inline: 6px; }
   .topbar-theme button span { display: none; }
+  .pwa-install-button { min-height: 32px; gap: 3px; padding-inline: 6px; font-size: 8px; }
   .connection-pill { max-width: 114px; overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
   .today-date { display: none; }
   .notification-button { display: none; }
@@ -92,6 +93,7 @@
   .topbar { gap: 6px; }
   .topbar-brand strong { font-size: 10px; }
   .topbar-actions { gap: 5px; }
+  .pwa-install-button { gap: 2px; padding-inline: 4px; font-size: 7px; }
   .connection-pill { width: 15px; min-width: 15px; justify-content: center; padding: 5px 4px; font-size: 0; }
   .connection-pill i { margin: 0; }
   .page-content { padding: 20px 13px 17px; }

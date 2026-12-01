@@ -16,6 +16,7 @@ import { consultarClima } from './servicios/clima'
 import { useBateriaTelefono } from './servicios/bateria_telefono'
 import { useBuscadorDestinos } from './servicios/buscador_destinos'
 import { usePreferencias } from './servicios/preferencias'
+import { useInstalacionPwa } from './servicios/instalacion_pwa'
 import { useTareasMantenimiento } from './servicios/tareas_mantenimiento'
 import { useTelemetriaDemostracion } from './servicios/telemetria_demostracion'
 import { useAutenticacion } from './servicios/autenticacion'
@@ -47,6 +48,7 @@ const mobileNavigationLabels = {
 
 function Aplicacion() {
   const auth = useAutenticacion()
+  const pwa = useInstalacionPwa()
   const accessFallback = (
     <main className="auth-loading" role="status" aria-live="polite">
       <span className="auth-spinner" />
@@ -58,10 +60,10 @@ function Aplicacion() {
   if (auth.loading) return accessFallback
   if (!auth.user) return <Suspense fallback={accessFallback}><PantallaAcceso auth={auth} /></Suspense>
 
-  return <PanelAutoDash auth={auth} />
+  return <PanelAutoDash auth={auth} pwa={pwa} />
 }
 
-function PanelAutoDash({ auth }) {
+function PanelAutoDash({ auth, pwa }) {
   const [view, setViewState] = useState('dashboard')
   const [mediaSection, setMediaSectionState] = useState('music')
   const [videoBlocked, setVideoBlocked] = useState(true)
@@ -256,7 +258,7 @@ function PanelAutoDash({ auth }) {
       {menuOpen && <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />}
 
       <main id="panel" className="main-area">
-        <BarraSuperior viewLabel={view === 'media' ? `Multimedia · ${mediaSection === 'music' ? 'Música' : 'Video'}` : navigation.find((item) => item.id === view)?.label || 'Configuración'} gpsStatus={gpsStatus} statusText={statusText} setMenuOpen={setMenuOpen} menuOpen={menuOpen} themeMode={themeMode} setThemeMode={setThemeMode} />
+        <BarraSuperior viewLabel={view === 'media' ? `Multimedia · ${mediaSection === 'music' ? 'Música' : 'Video'}` : navigation.find((item) => item.id === view)?.label || 'Configuración'} gpsStatus={gpsStatus} statusText={statusText} setMenuOpen={setMenuOpen} menuOpen={menuOpen} themeMode={themeMode} setThemeMode={setThemeMode} pwa={pwa} />
 
         <div className="page-content">
           {gpsStatus === 'insecure' && (

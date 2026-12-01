@@ -82,6 +82,22 @@
 
 .topbar-theme button.active { background: var(--paper); color: var(--teal-dark); box-shadow: 0 1px 3px rgb(25 52 45 / 12%); font-weight: 700; }
 
+.pwa-install-control { position: relative; }
+
+.pwa-install-button { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); padding: 0 9px; color: var(--teal-dark); font-size: 10px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+
+.pwa-install-button:hover { border-color: var(--teal); background: var(--teal-wash); }
+
+.pwa-install-hint { position: absolute; top: calc(100% + 9px); right: 0; z-index: 40; display: flex; width: min(280px, calc(100vw - 24px)); align-items: flex-start; gap: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); padding: 10px; color: var(--ink); box-shadow: 0 8px 24px rgb(20 40 36 / 16%); font-size: 11px; line-height: 1.5; }
+
+.pwa-install-hint > span { flex: 1; user-select: text; }
+
+.pwa-install-hint > div { display: flex; flex: 0 0 auto; gap: 2px; }
+
+.pwa-install-hint button { display: grid; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--ink-faint); cursor: pointer; }
+
+.pwa-install-hint button:hover { background: var(--teal-wash); color: var(--ink); }
+
 .connection-pill { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 30px; padding: 5px 9px; color: #758184; font-size: 10px; }
 
 .notification-button > i { position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border: 1px solid white; border-radius: 50%; background: #d98c5f; }

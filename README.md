@@ -33,6 +33,19 @@ npm run dev
 
 El servidor local usa siempre `http://localhost:5173`. Si ese puerto está ocupado, cierra el otro servidor de desarrollo antes de iniciar este proyecto. Los datos del navegador se conservan al reiniciar VS Code mientras se use la misma dirección y no se borren los datos del sitio.
 
+## Aplicación web progresiva
+
+En un navegador compatible, el botón **Descargar web** solicita instalar AutoDash como aplicación independiente. El navegador integrado de VS Code no admite la instalación de PWAs; abre la dirección en Chrome o Edge para instalarla. Al abrir la versión instalada, el botón no se muestra. La interfaz y los archivos de la aplicación quedan disponibles sin conexión después de la instalación; mapas, clima, búsquedas, videos y música de servicios externos requieren Internet.
+
+Para probar la instalación localmente, compila y sirve la versión de producción:
+
+```sh
+npm run build
+npm run preview
+```
+
+El servidor de desarrollo no registra el service worker. En producción, el service worker precarga el panel y sus recursos estáticos, y ofrece la página guardada cuando no hay conexión.
+
 ## Datos y conexiones
 
 - La velocidad y la distancia del trayecto usan la geolocalización del navegador. El usuario debe conceder permiso; para tablets y teléfonos el sitio publicado necesita HTTPS. El panel incluye un simulador educativo con niveles de velocidad y una indicación orientativa de sus riesgos; no controla el vehículo ni establece velocidades seguras. Para habilitar el inicio de trayectos, completa la lista manual pre-viaje en Mantenimiento; sus marcas se guardan localmente y no consultan sensores, diagnostican ni certifican la seguridad del vehículo.

@@ -1,6 +1,6 @@
-import { Bell, Gauge, Menu, Monitor, Moon, Sun } from 'lucide-react'
+import { Bell, Copy, Download, Gauge, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
 
-export function BarraSuperior({ viewLabel, gpsStatus, statusText, setMenuOpen, menuOpen, themeMode, setThemeMode }) {
+export function BarraSuperior({ viewLabel, gpsStatus, statusText, setMenuOpen, menuOpen, themeMode, setThemeMode, pwa }) {
   return (
     <header className="topbar">
       <button
@@ -37,6 +37,27 @@ export function BarraSuperior({ viewLabel, gpsStatus, statusText, setMenuOpen, m
             </button>
           ))}
         </div>
+        {!pwa.instalada && (
+          <div className="pwa-install-control">
+            <button type="button" className="pwa-install-button" onClick={pwa.instalarAplicacion}>
+              <Download size={14} />
+              <span>Descargar web</span>
+            </button>
+            {pwa.mensajeInstalacion && (
+              <div className="pwa-install-hint" role="status">
+                <span>{pwa.mensajeInstalacion}</span>
+                <div>
+                  <button type="button" aria-label="Copiar dirección de AutoDash" title="Copiar dirección" onClick={pwa.copiarDireccion}>
+                    <Copy size={14} />
+                  </button>
+                  <button type="button" aria-label="Cerrar mensaje de instalación" title="Cerrar mensaje" onClick={pwa.cerrarMensajeInstalacion}>
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         <span className={`connection-pill${gpsStatus === 'active' ? ' connected' : ''}`}>
           <i />
           {statusText}
