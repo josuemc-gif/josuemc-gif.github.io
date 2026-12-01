@@ -54,6 +54,7 @@ function Aplicacion() {
     </main>
   )
 
+  // CONTROL DE ACCESO: el panel solo se monta con una sesión válida; esta condición mantiene separadas la pantalla de acceso y la aplicación.
   if (auth.loading) return accessFallback
   if (!auth.user) return <Suspense fallback={accessFallback}><PantallaAcceso auth={auth} /></Suspense>
 

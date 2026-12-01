@@ -51,6 +51,7 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
   useEffect(() => {
     if (!mapNode) return undefined
 
+    // MAPA BASE: crea la instancia de Leaflet y la guarda para que los efectos de ubicación y rutas puedan actualizarla.
     const worldBounds = L.latLngBounds([-85.0511, -180], [85.0511, 180])
     const minimumZoom = Math.max(2, Math.ceil(Math.log2(mapNode.clientWidth / 256)))
     const map = L.map(mapNode, {
@@ -155,6 +156,7 @@ export function Mapa({ position, destination, onRouteReady, gpsStatus, darkMode 
 
     let cancelled = false
 
+    // CÁLCULO DE RUTA: OSRM requiere coordenadas en orden longitud,latitud; invertirlas impide trazar rutas válidas.
     const fetchRoute = async () => {
       setRouteError('')
       setRouteOptions([])

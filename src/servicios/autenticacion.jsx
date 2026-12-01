@@ -23,6 +23,7 @@ function toHex(bytes) {
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
+// VERIFICACIÓN DE CREDENCIALES: el mismo PBKDF2, salt y número de iteraciones deben usarse al registrar y al iniciar sesión.
 async function hashPassword(password, salt) {
   if (!globalThis.crypto?.subtle) {
     throw new Error('El navegador requiere una conexión segura (HTTPS o localhost) para crear el acceso de demostración.')
@@ -92,6 +93,7 @@ export function useAutenticacion() {
   const [loading] = useState(false)
   const [initializationError] = useState(initialAuth.error)
 
+  // INICIO DE SESIÓN: solo guarda la sesión y habilita el panel después de encontrar la cuenta y validar su hash.
   async function iniciarSesion(email, password) {
     const accounts = readAccounts()
     const account = accounts.find((item) => item.email === email.trim().toLowerCase())
@@ -102,6 +104,7 @@ export function useAutenticacion() {
     setUser(asUser(account))
   }
 
+  // REGISTRO: normaliza el correo, evita duplicados y persiste únicamente el hash de la contraseña antes de abrir la sesión.
   async function registrarCuenta(username, email, password) {
     const accounts = readAccounts()
     const normalizedEmail = email.trim().toLowerCase()

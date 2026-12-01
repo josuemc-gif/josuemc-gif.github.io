@@ -41,6 +41,7 @@ export function useSeguimientoTrayecto({ usuarioId, anunciar, alCambiarPosicion,
     }
   }, [])
 
+  // RESTAURACIÓN DEL TRAYECTO: conservar inicio, distancia y ruta permite recuperar un trayecto activo tras recargar la página.
   useEffect(() => {
     const activeTripKey = `autodash-local-active-trip-${encodeURIComponent(String(usuarioId || 'guest'))}`
     if (!trayectoIniciado || !iniciadoEn) {
@@ -64,6 +65,7 @@ export function useSeguimientoTrayecto({ usuarioId, anunciar, alCambiarPosicion,
     return () => window.clearInterval(temporizador)
   }, [simuladorActivo, trayectoIniciado, velocidadSimulada])
 
+  // GPS Y POSICIÓN: esta función valida el contexto seguro y entrega a la aplicación las actualizaciones de ubicación, velocidad y distancia.
   const iniciarGps = useCallback(() => {
     if (!window.isSecureContext) {
       setEstadoGps('insecure')
@@ -130,6 +132,7 @@ export function useSeguimientoTrayecto({ usuarioId, anunciar, alCambiarPosicion,
     setVelocidadSimulada(Math.min(120, Math.max(0, Number(velocidad) || 0)))
   }, [])
 
+  // CICLO DEL TRAYECTO: este cambio inicia el seguimiento o cierra y guarda el recorrido completo en el historial local.
   const alternarTrayecto = useCallback((ruta) => {
     if (!trayectoIniciado) {
       setDistancia(0)

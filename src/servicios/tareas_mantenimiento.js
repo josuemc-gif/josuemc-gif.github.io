@@ -34,6 +34,7 @@ export function alternarElementoPreviaje(checklist, id) {
   ))
 }
 
+// REQUISITO PARA INICIAR: el trayecto solo se habilita si están presentes y marcados todos los puntos de la lista pre-viaje.
 export function checklistPreviajeCompleta(checklist) {
   return checklist.length === elementosPreviaje.length && checklist.every((elemento) => elemento.checked)
 }
